@@ -12,10 +12,10 @@ import {
   registerSuccessfulCatch,
   resetGame,
   sellBasket,
-  selectRod,
 } from "../game/gameState.js";
 import { resolveSuccessfulCatch } from "../game/fishing.js";
 import { createMapController } from "../scene/mapController.js";
+import { createFishingAnimation } from "../scene/fishingAnimation.js";
 
 function getBasketCount(basket) {
   return Object.values(basket).reduce(
@@ -29,6 +29,7 @@ export function createUIController(root, options = {}) {
   const random = options.random ?? Math.random;
   let state = options.initialState ?? createInitialState();
   let isCasting = false;
+  let canPull = false;
 
   const elements = {
     day: root.querySelector("#day-value"),
@@ -48,6 +49,23 @@ export function createUIController(root, options = {}) {
     dialog: root.querySelector("#end-dialog"),
     dialogMessage: root.querySelector("#end-dialog-message"),
   };
+
+  const fishingAnimation = createFishingAnimation({
+    testMode,
+    random,
+    pullWindowMs: options.pullWindowMs,
+    onBite() {
+      canPull = true;
+      setMessage("Phao đã chìm. Hãy bấm Kéo!");
+      render();
+    },
+    onMiss() {
+      isCasting = false;
+      canPull = false;
+      setMessage("Cá đã thoát vì kéo quá trễ.");
+      render();
+    },
+  });
 
   function setMessage(message) {
     elements.message.textContent = message;
@@ -108,7 +126,7 @@ export function createUIController(root, options = {}) {
       !isCasting;
 
     elements.castButton.disabled = !canCast;
-    elements.pullButton.disabled = !isCasting;
+    elements.pullButton.disabled = !canPull;
     elements.sellButton.disabled = basketCount === 0;
     elements.endDayButton.disabled =
       state.status !== "playing" || state.fish <= 0;
@@ -170,7 +188,9 @@ export function createUIController(root, options = {}) {
       }
 
       isCasting = true;
-      setMessage("Phao đã chìm. Hãy bấm Kéo!");
+      canPull = false;
+      setMessage("Đang chờ phao chìm...");
+      fishingAnimation.start();
       render();
     } catch (error) {
       setMessage(error.message);
@@ -178,7 +198,7 @@ export function createUIController(root, options = {}) {
   }
 
   function handlePull() {
-    if (!isCasting) {
+    if (!isCasting || !fishingAnimation.pull()) {
       return;
     }
 
@@ -189,10 +209,12 @@ export function createUIController(root, options = {}) {
       );
       updateState(registerSuccessfulCatch(state, catchResult));
       isCasting = false;
+      canPull = false;
       setMessage(`Câu được ${catchResult.fishCaught} con cá.`);
       render();
     } catch (error) {
       isCasting = false;
+      canPull = false;
       setMessage(error.message);
       render();
     }
@@ -223,6 +245,8 @@ export function createUIController(root, options = {}) {
 
   function handleRestart() {
     isCasting = false;
+    canPull = false;
+    fishingAnimation.cancel();
     updateState(resetGame());
     setMessage("Đã bắt đầu lượt chơi mới.");
 
@@ -250,6 +274,7 @@ export function createUIController(root, options = {}) {
     render,
     dispose() {
       mapController.dispose();
+      fishingAnimation.cancel();
     },
   };
 }

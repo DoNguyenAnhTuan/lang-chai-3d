@@ -8,10 +8,17 @@ app.innerHTML = createGameTemplate();
 
 const params = new URLSearchParams(window.location.search);
 const testMode = params.get("test") === "1";
+const pullWindowParam = params.get("pullWindow");
+const pullWindowMs = pullWindowParam
+  ? Number(pullWindowParam)
+  : testMode
+    ? 30000
+    : undefined;
 
 createUIController(app, {
   testMode,
   random: testMode ? () => 0 : Math.random,
+  pullWindowMs,
 });
 
 createScene(app.querySelector("#scene-container")).catch((error) => {
