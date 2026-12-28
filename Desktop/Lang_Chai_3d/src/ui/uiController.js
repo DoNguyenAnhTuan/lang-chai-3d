@@ -15,6 +15,7 @@ import {
   selectRod,
 } from "../game/gameState.js";
 import { resolveSuccessfulCatch } from "../game/fishing.js";
+import { createMapController } from "../scene/mapController.js";
 
 function getBasketCount(basket) {
   return Object.values(basket).reduce(
@@ -131,8 +132,7 @@ export function createUIController(root, options = {}) {
     render();
   }
 
-  function handleLocation(event) {
-    const locationId = event.currentTarget.dataset.location;
+  function handleLocation(locationId) {
     try {
       updateState(moveTo(state, locationId));
       setMessage(`Đã di chuyển tới ${LOCATIONS[locationId].name}.`);
@@ -231,9 +231,7 @@ export function createUIController(root, options = {}) {
     }
   }
 
-  root.querySelectorAll(".location-button").forEach((button) => {
-    button.addEventListener("click", handleLocation);
-  });
+  const mapController = createMapController(root, handleLocation);
   root.querySelectorAll(".shop-button").forEach((button) => {
     button.addEventListener("click", handleRod);
   });
@@ -250,5 +248,8 @@ export function createUIController(root, options = {}) {
   return {
     getState: () => state,
     render,
+    dispose() {
+      mapController.dispose();
+    },
   };
 }
