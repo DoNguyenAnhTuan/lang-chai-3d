@@ -1,0 +1,254 @@
+import {
+  LOCATIONS,
+  MAX_CASTS_PER_DAY,
+  RODS,
+  SPECIES,
+} from "../game/constants.js";
+import {
+  buyRod,
+  createInitialState,
+  endDay,
+  moveTo,
+  registerSuccessfulCatch,
+  resetGame,
+  sellBasket,
+  selectRod,
+} from "../game/gameState.js";
+import { resolveSuccessfulCatch } from "../game/fishing.js";
+
+function getBasketCount(basket) {
+  return Object.values(basket).reduce(
+    (total, entry) => total + entry.count,
+    0,
+  );
+}
+
+export function createUIController(root, options = {}) {
+  const testMode = options.testMode === true;
+  const random = options.random ?? Math.random;
+  let state = options.initialState ?? createInitialState();
+  let isCasting = false;
+
+  const elements = {
+    day: root.querySelector("#day-value"),
+    fish: root.querySelector("#fish-value"),
+    coins: root.querySelector("#coins-value"),
+    casts: root.querySelector("#casts-value"),
+    location: root.querySelector("#current-location"),
+    rod: root.querySelector("#current-rod"),
+    message: root.querySelector("#game-message"),
+    castButton: root.querySelector("#cast-button"),
+    pullButton: root.querySelector("#pull-button"),
+    endDayButton: root.querySelector("#end-day-button"),
+    sellButton: root.querySelector("#sell-button"),
+    restartButton: root.querySelector("#restart-button"),
+    dialogRestartButton: root.querySelector("#dialog-restart-button"),
+    basketEmpty: root.querySelector("#basket-empty"),
+    dialog: root.querySelector("#end-dialog"),
+    dialogMessage: root.querySelector("#end-dialog-message"),
+  };
+
+  function setMessage(message) {
+    elements.message.textContent = message;
+  }
+
+  function renderCollection() {
+    const speciesIds = Object.keys(SPECIES);
+    const cells = root.querySelectorAll(".collection-cell");
+
+    cells.forEach((cell, index) => {
+      const speciesId = speciesIds[index];
+      const species = SPECIES[speciesId];
+      const isCollected = state.collection[speciesId] === true;
+
+      cell.classList.toggle("is-collected", isCollected);
+      cell.querySelector("span").textContent = isCollected ? "✓" : "?";
+      cell.querySelector("small").textContent = isCollected
+        ? species.name
+        : "Chưa câu";
+    });
+  }
+
+  function render() {
+    elements.day.textContent = `${state.day} / 10`;
+    elements.fish.textContent = String(state.fish);
+    elements.coins.textContent = String(state.coins);
+    elements.casts.textContent = String(
+      MAX_CASTS_PER_DAY - state.castsToday,
+    );
+    elements.location.textContent =
+      `Địa điểm: ${LOCATIONS[state.currentLocation].name}`;
+    elements.rod.textContent =
+      `Cần đang chọn: ${RODS[state.currentRod].name}`;
+
+    const basketCount = getBasketCount(state.basket);
+    elements.basketEmpty.textContent = basketCount === 0
+      ? "Giỏ đang trống."
+      : `Giỏ có ${basketCount} mẻ cá.`;
+
+    root.querySelectorAll(".location-button").forEach((button) => {
+      button.classList.toggle(
+        "is-active",
+        button.dataset.location === state.currentLocation,
+      );
+    });
+
+    root.querySelectorAll(".shop-button").forEach((button) => {
+      button.classList.toggle(
+        "is-selected",
+        button.dataset.rod === state.currentRod,
+      );
+    });
+
+    const canCast =
+      state.status === "playing" &&
+      state.castsToday < MAX_CASTS_PER_DAY &&
+      state.fish > 0 &&
+      !isCasting;
+
+    elements.castButton.disabled = !canCast;
+    elements.pullButton.disabled = !isCasting;
+    elements.sellButton.disabled = basketCount === 0;
+    elements.endDayButton.disabled =
+      state.status !== "playing" || state.fish <= 0;
+
+    renderCollection();
+
+    if (state.status === "won" || state.status === "lost") {
+      elements.dialogMessage.textContent =
+        state.status === "won"
+          ? `Chúc mừng! Bạn thắng với ${state.coins} xu.`
+          : "Hồ đã hết cá. Bạn thua.";
+
+      if (!elements.dialog.open) {
+        elements.dialog.showModal();
+      }
+    }
+  }
+
+  function updateState(nextState) {
+    state = nextState;
+    render();
+  }
+
+  function handleLocation(event) {
+    const locationId = event.currentTarget.dataset.location;
+    try {
+      updateState(moveTo(state, locationId));
+      setMessage(`Đã di chuyển tới ${LOCATIONS[locationId].name}.`);
+    } catch (error) {
+      setMessage(error.message);
+    }
+  }
+
+  function handleRod(event) {
+    const rodId = event.currentTarget.dataset.rod;
+    try {
+      updateState(buyRod(state, rodId));
+      setMessage(`Đã chọn ${RODS[rodId].name}.`);
+    } catch (error) {
+      setMessage(error.message);
+    }
+  }
+
+  function handleCast() {
+    if (isCasting) {
+      return;
+    }
+
+    try {
+      if (state.status !== "playing") {
+        throw new Error("Trò chơi đã kết thúc");
+      }
+
+      if (state.castsToday >= MAX_CASTS_PER_DAY) {
+        throw new Error("Đã dùng hết 6 lần thả trong ngày");
+      }
+
+      if (state.fish <= 0) {
+        throw new Error("Đàn cá đã cạn");
+      }
+
+      isCasting = true;
+      setMessage("Phao đã chìm. Hãy bấm Kéo!");
+      render();
+    } catch (error) {
+      setMessage(error.message);
+    }
+  }
+
+  function handlePull() {
+    if (!isCasting) {
+      return;
+    }
+
+    try {
+      const catchResult = resolveSuccessfulCatch(
+        state,
+        testMode ? 0 : random(),
+      );
+      updateState(registerSuccessfulCatch(state, catchResult));
+      isCasting = false;
+      setMessage(`Câu được ${catchResult.fishCaught} con cá.`);
+      render();
+    } catch (error) {
+      isCasting = false;
+      setMessage(error.message);
+      render();
+    }
+  }
+
+  function handleEndDay() {
+    try {
+      updateState(endDay(state));
+      setMessage("Đã kết thúc ngày.");
+    } catch (error) {
+      setMessage(error.message);
+    }
+  }
+
+  function handleSell() {
+    try {
+      const nextState = sellBasket(state);
+      updateState(nextState);
+      setMessage(
+        nextState === state
+          ? "Giỏ cá đang trống."
+          : "Đã bán cá và nhận xu.",
+      );
+    } catch (error) {
+      setMessage(error.message);
+    }
+  }
+
+  function handleRestart() {
+    isCasting = false;
+    updateState(resetGame());
+    setMessage("Đã bắt đầu lượt chơi mới.");
+
+    if (elements.dialog.open) {
+      elements.dialog.close();
+    }
+  }
+
+  root.querySelectorAll(".location-button").forEach((button) => {
+    button.addEventListener("click", handleLocation);
+  });
+  root.querySelectorAll(".shop-button").forEach((button) => {
+    button.addEventListener("click", handleRod);
+  });
+
+  elements.castButton.addEventListener("click", handleCast);
+  elements.pullButton.addEventListener("click", handlePull);
+  elements.endDayButton.addEventListener("click", handleEndDay);
+  elements.sellButton.addEventListener("click", handleSell);
+  elements.restartButton.addEventListener("click", handleRestart);
+  elements.dialogRestartButton.addEventListener("click", handleRestart);
+
+  render();
+
+  return {
+    getState: () => state,
+    render,
+  };
+}

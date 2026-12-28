@@ -1,4 +1,11 @@
 import { LOCATIONS, RODS } from "./constants.js";
+import { claimCollectionReward, registerSpecies } from "./collection.js";
+import { validateCast } from "./fishing.js";
+import { endDay as endDayRules } from "./gameRules.js";
+import {
+  addCatchToBasket,
+  calculateSaleValue,
+} from "./inventory.js";
 
 function deepFreeze(value) {
   if (value === null || typeof value !== "object" || Object.isFrozen(value)) {
@@ -66,4 +73,76 @@ export function moveTo(state, locationId) {
     ...state,
     currentLocation: locationId,
   });
+}
+
+export function buyRod(state, rodId) {
+  const rod = RODS[rodId];
+  if (!rod) {
+    throw new Error(`Cần câu không tồn tại: ${rodId}`);
+  }
+
+  if (state.ownedRods.includes(rodId)) {
+    return selectRod(state, rodId);
+  }
+
+  if (state.coins < rod.price) {
+    throw new Error("Không đủ xu để mua cần câu");
+  }
+
+  return deepFreeze({
+    ...state,
+    coins: state.coins - rod.price,
+    currentRod: rodId,
+    ownedRods: [...state.ownedRods, rodId],
+  });
+}
+
+export function registerSuccessfulCatch(state, catchResult) {
+  validateCast(state);
+
+  if (
+    !catchResult ||
+    !Number.isInteger(catchResult.fishCaught) ||
+    catchResult.fishCaught <= 0 ||
+    catchResult.fishRemaining !== state.fish - catchResult.fishCaught
+  ) {
+    throw new Error("Kết quả câu không hợp lệ");
+  }
+
+  const collection = registerSpecies(
+    state.collection,
+    catchResult.speciesId,
+  );
+  const reward = claimCollectionReward(
+    collection,
+    state.collectionRewardClaimed,
+  );
+
+  return deepFreeze({
+    ...state,
+    fish: catchResult.fishRemaining,
+    castsToday: state.castsToday + 1,
+    coins: state.coins + reward.reward,
+    basket: addCatchToBasket(state.basket, catchResult),
+    collection,
+    collectionRewardClaimed: reward.rewardClaimed,
+    status: catchResult.fishRemaining === 0 ? "lost" : "playing",
+  });
+}
+
+export function sellBasket(state) {
+  const coinsEarned = calculateSaleValue(state.basket);
+  if (coinsEarned === 0) {
+    return state;
+  }
+
+  return deepFreeze({
+    ...state,
+    coins: state.coins + coinsEarned,
+    basket: {},
+  });
+}
+
+export function endDay(state) {
+  return deepFreeze(endDayRules(state));
 }

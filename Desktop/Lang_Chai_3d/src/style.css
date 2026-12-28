@@ -225,6 +225,15 @@ button:disabled {
   color: #aebbc2;
 }
 
+.collection-cell.is-collected {
+  color: #17324d;
+  background: #ffd86b;
+}
+
+.collection-cell.is-collected small {
+  color: #17324d;
+}
+
 .chart-placeholder {
   min-height: 120px;
   display: grid;
