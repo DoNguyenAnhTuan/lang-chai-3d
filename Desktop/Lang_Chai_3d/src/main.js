@@ -1,8 +1,4 @@
 import "./style.css";
+import { createGameTemplate } from "./ui/templates.js";
 
-document.querySelector("#app").innerHTML = `
-  <main>
-    <h1>Làng chài 3D</h1>
-    <p>Dự án đã sẵn sàng để xây dựng game.</p>
-  </main>
-`;
+document.querySelector("#app").innerHTML = createGameTemplate();
