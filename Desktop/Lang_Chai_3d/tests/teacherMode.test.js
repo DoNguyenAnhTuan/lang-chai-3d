@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   runAllTeacherTests,
   runFourCatchesPerDay,
@@ -30,6 +30,7 @@ describe("chế độ giáo viên", () => {
   });
 
   it("chạy cả 3 phép thử không phụ thuộc timer", () => {
+    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
     const results = runAllTeacherTests();
 
     expect(results.map((result) => result.status)).toEqual([
@@ -42,5 +43,22 @@ describe("chế độ giáo viên", () => {
       10,
       5,
     ]);
+    expect(setTimeoutSpy).not.toHaveBeenCalled();
+    setTimeoutSpy.mockRestore();
+  });
+
+  it("ghi log đúng số ngày và số mẻ", () => {
+    const threeResult = runThreeCatchesPerDay();
+    const fourResult = runFourCatchesPerDay();
+    const sixResult = runSixCatchesPerDay();
+
+    expect(threeResult.log).toHaveLength(10);
+    expect(threeResult.log.every((entry) => entry.catches === 3)).toBe(true);
+    expect(threeResult.log.at(-1).day).toBe(10);
+
+    expect(fourResult.log.at(-1).day).toBe(10);
+    expect(fourResult.log.at(-1).catches).toBe(3);
+    expect(sixResult.log.at(-1).day).toBe(5);
+    expect(sixResult.log.at(-1).catches).toBe(3);
   });
 });
