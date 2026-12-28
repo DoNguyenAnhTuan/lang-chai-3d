@@ -93,6 +93,62 @@ function createBoat() {
   return boat;
 }
 
+function createPalmTree(x, z, scale = 1) {
+  const palm = new THREE.Group();
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.32, 3.4, 10),
+    new THREE.MeshStandardMaterial({ color: 0x7a4f2c, roughness: 0.9 }),
+  );
+  trunk.position.y = 1.7;
+  trunk.rotation.z = -0.08;
+  trunk.castShadow = true;
+  palm.add(trunk);
+
+  for (let index = 0; index < 7; index += 1) {
+    const angle = (index / 7) * Math.PI * 2;
+    const leaf = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 12, 8),
+      new THREE.MeshStandardMaterial({ color: 0x219b59, roughness: 0.85 }),
+    );
+    leaf.position.set(
+      Math.cos(angle) * 0.9,
+      3.45,
+      Math.sin(angle) * 0.9,
+    );
+    leaf.scale.set(2.8, 0.18, 0.55);
+    leaf.rotation.y = -angle;
+    leaf.castShadow = true;
+    palm.add(leaf);
+  }
+
+  palm.position.set(x, 0.55, z);
+  palm.scale.setScalar(scale);
+  return palm;
+}
+
+function createKiosk() {
+  const kiosk = new THREE.Group();
+  const counter = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 0.7, 1.8),
+    new THREE.MeshStandardMaterial({ color: 0x9b6338, roughness: 0.85 }),
+  );
+  counter.position.y = 1;
+  counter.castShadow = true;
+  kiosk.add(counter);
+
+  const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(2.7, 1.1, 4),
+    new THREE.MeshStandardMaterial({ color: 0xf26b5b, roughness: 0.8 }),
+  );
+  roof.position.y = 2.7;
+  roof.rotation.y = Math.PI / 4;
+  roof.castShadow = true;
+  kiosk.add(roof);
+
+  kiosk.position.set(8, 0.45, 2);
+  return kiosk;
+}
+
 function createFallbackCharacter() {
   const character = new THREE.Group();
   const body = new THREE.Mesh(
@@ -191,6 +247,11 @@ export async function createEnvironment(scene) {
   scene.add(dock);
   scene.add(createHouse());
   scene.add(createBoat());
+  scene.add(createKiosk());
+  scene.add(createPalmTree(-9, -7, 1.05));
+  scene.add(createPalmTree(9, -8, 0.95));
+  scene.add(createPalmTree(-11, 5, 0.9));
+  scene.add(createPalmTree(11, 5, 1));
 
   await addRobotCharacter(scene);
 

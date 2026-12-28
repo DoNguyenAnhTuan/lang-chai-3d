@@ -1,7 +1,7 @@
 :root {
-  font-family: system-ui, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #17324d;
-  background: #eaf7ff;
+  background: #8bd8ed;
   font-synthesis: none;
 }
 
@@ -9,45 +9,44 @@
   box-sizing: border-box;
 }
 
-body {
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
   margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
+  overflow: hidden;
 }
 
 button {
   min-height: 44px;
+  border: 0;
+  border-radius: 14px;
   font: inherit;
+  font-weight: 850;
   cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+}
+
+button:active {
+  transform: translateY(2px);
 }
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.45;
 }
 
-.game-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 390px;
-  min-height: 100vh;
-  background: linear-gradient(145deg, #dff5ff, #fff7dc);
-}
-
-.scene-panel {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  min-width: 0;
-  min-height: 100vh;
-  padding: 1rem;
+.game-shell,
+.scene-panel,
+.scene-container {
+  position: fixed;
+  inset: 0;
 }
 
 .scene-container {
-  position: relative;
-  min-height: 520px;
   overflow: hidden;
-  border-radius: 24px;
-  background: linear-gradient(#81d4fa, #0b74b5);
-  box-shadow: 0 18px 48px rgba(19, 73, 100, 0.22);
+  background: #8bd8ed;
 }
 
 #game-canvas {
@@ -56,55 +55,159 @@ button:disabled {
   height: 100%;
 }
 
-.scene-placeholder {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  gap: 0.5rem;
-  padding: 2rem;
-  text-align: center;
-  color: #fff;
-  background: linear-gradient(135deg, rgba(0, 102, 153, 0.2), rgba(0, 47, 83, 0.55));
+.topbar {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
   pointer-events: none;
 }
 
-.scene-placeholder strong {
-  font-size: clamp(1.5rem, 4vw, 3rem);
+.brand-panel,
+.status-grid,
+.message-panel,
+.help-panel,
+.map-panel,
+.actions-panel,
+.hud {
+  border: 2px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 30px rgba(23, 68, 90, 0.18);
+  backdrop-filter: blur(10px);
+}
+
+.brand-panel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 15px;
+  border-radius: 16px;
+  pointer-events: auto;
+}
+
+.brand-panel > span {
+  font-size: 26px;
+}
+
+.brand-panel h1,
+.brand-panel small {
+  display: block;
+}
+
+.brand-panel h1 {
+  margin: 0;
+  color: #087b9b;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+
+.brand-panel small {
+  color: #4a6c7d;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(86px, 1fr));
+  gap: 8px;
+  padding: 8px;
+  border-radius: 16px;
+  pointer-events: auto;
+}
+
+.status-card {
+  display: grid;
+  gap: 2px;
+  min-width: 86px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(234, 247, 255, 0.72);
+  text-align: center;
+}
+
+.status-card span {
+  color: #4a6c7d;
+  font-size: 12px;
+}
+
+.status-card strong {
+  color: #17324d;
+  font-size: 16px;
+}
+
+.message-panel {
+  position: fixed;
+  top: 82px;
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+  min-width: 260px;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 14px;
+  color: #17324d;
+  font-weight: 850;
+  text-align: center;
+}
+
+.help-panel {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 10;
+  width: 280px;
+  padding: 14px 16px;
+  border-radius: 16px;
+}
+
+.help-panel h2,
+.help-panel p {
+  margin: 0 0 6px;
+}
+
+.help-panel h2 {
+  color: #087b9b;
+  font-size: 16px;
+}
+
+.help-panel p {
+  color: #31556c;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .map-panel {
-  margin-top: 1rem;
-  padding: 1rem;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.9);
+  position: fixed;
+  left: 310px;
+  bottom: 14px;
+  z-index: 10;
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 16px;
 }
 
-.map-panel h2 {
-  margin: 0 0 0.75rem;
+.map-panel > span {
+  color: #087b9b;
+  font-size: 12px;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
-.map-actions,
-.fishing-actions,
-.shop-grid {
+.map-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.location-button,
-.shop-button,
-.primary-button,
-.secondary-button {
-  border: 0;
-  border-radius: 12px;
-  padding: 0.75rem 1rem;
-  font-weight: 700;
+  gap: 8px;
 }
 
 .location-button,
 .shop-button,
 .secondary-button {
+  padding: 10px 14px;
   color: #17324d;
   background: #dceef7;
 }
@@ -115,17 +218,41 @@ button:disabled {
   background: #0d78a8;
 }
 
+.actions-panel {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 11;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  width: 360px;
+  padding: 12px;
+  border-radius: 16px;
+}
+
 .primary-button {
-  color: #fff;
-  background: #e46c24;
+  padding: 12px 16px;
+  color: #063e50;
+  background: #24c3d5;
+  box-shadow: 0 4px 0 #128a9b;
+}
+
+.secondary-button {
+  padding: 12px 16px;
+  box-shadow: 0 4px 0 #a8cad8;
 }
 
 .hud {
-  height: 100vh;
+  position: fixed;
+  top: 82px;
+  right: 14px;
+  bottom: 164px;
+  z-index: 9;
+  width: 360px;
   overflow-y: auto;
-  padding: 1.25rem;
-  background: rgba(255, 255, 255, 0.94);
-  border-left: 1px solid #b8dae8;
+  padding: 14px;
+  border-radius: 18px;
 }
 
 .hud-header,
@@ -133,7 +260,11 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 10px;
+}
+
+.hud-header {
+  margin-bottom: 10px;
 }
 
 .hud-header h1,
@@ -143,55 +274,49 @@ button:disabled {
   margin-top: 0;
 }
 
+.hud-header h1 {
+  margin-bottom: 0;
+  color: #087b9b;
+  font-size: 19px;
+}
+
 .eyebrow {
-  margin-bottom: 0.25rem;
-  color: #0d78a8;
-  font-weight: 800;
+  margin-bottom: 2px;
+  color: #557789;
+  font-size: 11px;
+  font-weight: 850;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
-.status-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 1rem 0;
-}
-
-.status-card {
-  display: grid;
-  gap: 0.25rem;
-  padding: 0.85rem;
-  border-radius: 14px;
-  background: #eef8fc;
-}
-
-.status-card strong {
-  font-size: 1.35rem;
-}
-
 .panel {
-  margin-top: 1rem;
-  padding: 1rem;
-  border: 1px solid #c9e1ec;
-  border-radius: 16px;
-  background: #fff;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid rgba(137, 181, 198, 0.45);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
 }
 
-.game-message {
-  min-height: 1.5rem;
+.panel h2 {
+  margin-bottom: 10px;
+  color: #087b9b;
+  font-size: 15px;
+}
+
+.panel p {
   margin-bottom: 0;
   color: #31556c;
+  font-size: 13px;
 }
 
 .shop-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  gap: 8px;
 }
 
 .shop-button {
   display: grid;
-  gap: 0.25rem;
+  gap: 3px;
   text-align: left;
 }
 
@@ -201,28 +326,29 @@ button:disabled {
 
 .collection-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.65rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
 .collection-cell {
   display: grid;
   place-items: center;
-  min-height: 74px;
-  padding: 0.5rem;
+  min-height: 68px;
+  padding: 6px;
   border-radius: 12px;
-  color: #7a8992;
+  color: #9babb4;
   background: #27343b;
   text-align: center;
 }
 
 .collection-cell span {
-  font-size: 1.35rem;
-  font-weight: 800;
+  font-size: 20px;
+  font-weight: 900;
 }
 
 .collection-cell small {
-  color: #aebbc2;
+  color: #c9d4d9;
+  font-size: 10px;
 }
 
 .collection-cell.is-collected {
@@ -238,44 +364,47 @@ button:disabled {
   min-height: 120px;
   display: grid;
   place-items: center;
+  overflow: hidden;
   border-radius: 12px;
   background:
     linear-gradient(#dbeaf0 1px, transparent 1px),
     linear-gradient(90deg, #dbeaf0 1px, transparent 1px);
   background-size: 24px 24px;
-  color: #31556c;
+}
+
+.chart-placeholder svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .teacher-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 8px;
 }
 
 .teacher-actions button {
-  min-height: 44px;
-  border: 0;
-  border-radius: 12px;
-  padding: 0.75rem 1rem;
+  padding: 8px 10px;
   color: #17324d;
   background: #dceef7;
-  font-weight: 700;
+  font-size: 12px;
 }
 
 .teacher-results {
-  margin-top: 1rem;
-  padding: 0.75rem;
+  margin-top: 10px;
+  padding: 10px;
   border-radius: 12px;
   background: #eef8fc;
   white-space: pre-line;
 }
 
 dialog {
-  max-width: min(420px, calc(100vw - 2rem));
+  max-width: min(420px, calc(100vw - 32px));
   border: 0;
   border-radius: 18px;
-  padding: 1.5rem;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+  padding: 22px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
 }
 
 dialog::backdrop {
@@ -283,42 +412,94 @@ dialog::backdrop {
 }
 
 @media (max-width: 900px) {
-  .game-shell {
-    grid-template-columns: 1fr;
+  .topbar {
+    align-items: flex-start;
   }
 
-  .scene-panel {
-    min-height: auto;
-  }
-
-  .scene-container {
-    min-height: 420px;
-  }
-
-  .hud {
-    height: auto;
-    overflow: visible;
-    border-left: 0;
-    border-top: 1px solid #b8dae8;
-  }
-}
-
-@media (max-width: 480px) {
-  .scene-panel,
-  .hud {
-    padding: 0.75rem;
-  }
-
-  .scene-container {
-    min-height: 340px;
-    border-radius: 16px;
+  .brand-panel small,
+  .status-card span {
+    display: none;
   }
 
   .status-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .collection-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .hud {
+    top: auto;
+    right: 14px;
+    bottom: 112px;
+    left: 14px;
+    width: auto;
+    max-height: 45vh;
+  }
+
+  .actions-panel {
+    left: 14px;
+    right: 14px;
+    width: auto;
+  }
+
+  .help-panel {
+    display: none;
+  }
+
+  .map-panel {
+    left: 14px;
+    bottom: 112px;
+  }
+}
+
+@media (max-width: 560px) {
+  .brand-panel {
+    padding: 8px 10px;
+  }
+
+  .brand-panel h1 {
+    font-size: 14px;
+  }
+
+  .status-grid {
+    gap: 4px;
+    padding: 5px;
+  }
+
+  .status-card {
+    min-width: 68px;
+    padding: 5px;
+  }
+
+  .status-card strong {
+    font-size: 13px;
+  }
+
+  .message-panel {
+    top: 72px;
+    min-width: 220px;
+    font-size: 13px;
+  }
+
+  .map-panel {
+    right: 14px;
+    bottom: 112px;
+    left: 14px;
+  }
+
+  .map-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .location-button {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+
+  .actions-panel {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hud {
+    bottom: 160px;
   }
 }

@@ -6,6 +6,9 @@ test("render cảnh 3D và không có lỗi trang", async ({ page }) => {
 
   await page.goto("/");
   await expect(page.locator("#game-canvas")).toBeVisible();
+  await expect(page.locator(".scene-placeholder")).toHaveCount(0);
+  await expect(page.locator("#topbar")).toBeVisible();
+  await expect(page.locator(".actions-panel")).toBeVisible();
   await page.waitForTimeout(800);
 
   const canvasSize = await page.locator("#game-canvas").evaluate((canvas) => ({
