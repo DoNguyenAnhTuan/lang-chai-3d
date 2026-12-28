@@ -122,6 +122,28 @@ export function createGameTemplate() {
             Ngày 0: 100 con cá
           </div>
         </section>
+
+        <section class="panel" aria-labelledby="teacher-heading">
+          <h2 id="teacher-heading">Chế độ giáo viên</h2>
+          <p>Tự chạy phép thử không chờ thời gian.</p>
+          <div class="teacher-actions">
+            <button type="button" data-teacher-catches="3">
+              Chạy 3 mẻ/ngày
+            </button>
+            <button type="button" data-teacher-catches="4">
+              Chạy 4 mẻ/ngày
+            </button>
+            <button type="button" data-teacher-catches="6">
+              Chạy 6 mẻ/ngày
+            </button>
+            <button type="button" data-teacher-catches="all">
+              Chạy cả 3
+            </button>
+          </div>
+          <div id="teacher-results" class="teacher-results" role="status">
+            Chưa chạy phép thử.
+          </div>
+        </section>
       </aside>
     </main>
 

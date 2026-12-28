@@ -246,6 +246,30 @@ button:disabled {
   color: #31556c;
 }
 
+.teacher-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.teacher-actions button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  color: #17324d;
+  background: #dceef7;
+  font-weight: 700;
+}
+
+.teacher-results {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: #eef8fc;
+  white-space: pre-line;
+}
+
 dialog {
   max-width: min(420px, calc(100vw - 2rem));
   border: 0;

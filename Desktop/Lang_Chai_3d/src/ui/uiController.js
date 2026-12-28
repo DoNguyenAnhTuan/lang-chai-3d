@@ -17,6 +17,10 @@ import { createMapController } from "../scene/mapController.js";
 import { createFishingAnimation } from "../scene/fishingAnimation.js";
 import { createCollectionView } from "./collectionView.js";
 import { createFishChart } from "./fishChart.js";
+import {
+  runAllTeacherTests,
+  runTeacherTest,
+} from "../game/teacherMode.js";
 
 function getBasketCount(basket) {
   return Object.values(basket).reduce(
@@ -49,6 +53,7 @@ export function createUIController(root, options = {}) {
     basketEmpty: root.querySelector("#basket-empty"),
     dialog: root.querySelector("#end-dialog"),
     dialogMessage: root.querySelector("#end-dialog-message"),
+    teacherResults: root.querySelector("#teacher-results"),
   };
   const collectionView = createCollectionView(root);
   const fishChart = createFishChart(root.querySelector("#fish-chart"));
@@ -243,9 +248,36 @@ export function createUIController(root, options = {}) {
     }
   }
 
+  function handleTeacherTest(event) {
+    const value = event.currentTarget.dataset.teacherCatches;
+
+    try {
+      const results =
+        value === "all"
+          ? runAllTeacherTests()
+          : [runTeacherTest(Number(value))];
+
+      elements.teacherResults.textContent = results
+        .map((result) => {
+          if (result.status === "won") {
+            return `${result.catchesPerDay} mẻ/ngày: thắng`;
+          }
+
+          return `${result.catchesPerDay} mẻ/ngày: cạn ngày ${result.lostAtDay}`;
+        })
+        .join("\n");
+      setMessage("Đã chạy xong chế độ giáo viên.");
+    } catch (error) {
+      setMessage(error.message);
+    }
+  }
+
   const mapController = createMapController(root, handleLocation);
   root.querySelectorAll(".shop-button").forEach((button) => {
     button.addEventListener("click", handleRod);
+  });
+  root.querySelectorAll("[data-teacher-catches]").forEach((button) => {
+    button.addEventListener("click", handleTeacherTest);
   });
 
   elements.castButton.addEventListener("click", handleCast);
