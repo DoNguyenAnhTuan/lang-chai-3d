@@ -2,7 +2,6 @@ import {
   LOCATIONS,
   MAX_CASTS_PER_DAY,
   RODS,
-  SPECIES,
 } from "../game/constants.js";
 import {
   buyRod,
@@ -16,6 +15,8 @@ import {
 import { resolveSuccessfulCatch } from "../game/fishing.js";
 import { createMapController } from "../scene/mapController.js";
 import { createFishingAnimation } from "../scene/fishingAnimation.js";
+import { createCollectionView } from "./collectionView.js";
+import { createFishChart } from "./fishChart.js";
 
 function getBasketCount(basket) {
   return Object.values(basket).reduce(
@@ -49,6 +50,8 @@ export function createUIController(root, options = {}) {
     dialog: root.querySelector("#end-dialog"),
     dialogMessage: root.querySelector("#end-dialog-message"),
   };
+  const collectionView = createCollectionView(root);
+  const fishChart = createFishChart(root.querySelector("#fish-chart"));
 
   const fishingAnimation = createFishingAnimation({
     testMode,
@@ -69,23 +72,6 @@ export function createUIController(root, options = {}) {
 
   function setMessage(message) {
     elements.message.textContent = message;
-  }
-
-  function renderCollection() {
-    const speciesIds = Object.keys(SPECIES);
-    const cells = root.querySelectorAll(".collection-cell");
-
-    cells.forEach((cell, index) => {
-      const speciesId = speciesIds[index];
-      const species = SPECIES[speciesId];
-      const isCollected = state.collection[speciesId] === true;
-
-      cell.classList.toggle("is-collected", isCollected);
-      cell.querySelector("span").textContent = isCollected ? "✓" : "?";
-      cell.querySelector("small").textContent = isCollected
-        ? species.name
-        : "Chưa câu";
-    });
   }
 
   function render() {
@@ -131,7 +117,8 @@ export function createUIController(root, options = {}) {
     elements.endDayButton.disabled =
       state.status !== "playing" || state.fish <= 0;
 
-    renderCollection();
+    collectionView.render(state.collection);
+    fishChart.render(state.history);
 
     if (state.status === "won" || state.status === "lost") {
       elements.dialogMessage.textContent =
