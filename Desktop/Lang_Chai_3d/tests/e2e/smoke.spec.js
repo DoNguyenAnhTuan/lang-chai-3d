@@ -4,5 +4,5 @@ test("mở trang game", async ({ page }) => {
   await page.goto("/");
 
   await expect(page).toHaveTitle("Làng chài 3D");
-  await expect(page.getByRole("heading", { name: "Làng chài 3D" })).toBeVisible();
+  await expect(page.locator("#intro-screen h1")).toBeVisible();
 });

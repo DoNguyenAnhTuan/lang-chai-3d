@@ -41,7 +41,7 @@ export async function createScene(container) {
   controls.maxPolarAngle = Math.PI * 0.48;
   controls.target.set(0, 1, 0);
 
-  await createEnvironment(scene, renderer);
+  const environment = await createEnvironment(scene, renderer);
   const fishManager = createFishManager(scene);
 
   const clock = new THREE.Clock();
@@ -56,8 +56,54 @@ export async function createScene(container) {
   window.addEventListener("resize", resize);
   resize();
 
+  const introState = {
+    active: false,
+    elapsed: 0,
+    duration: 6,
+  };
+
+  function startIntro() {
+    introState.active = true;
+    introState.elapsed = 0;
+    controls.enabled = false;
+    environment.boat.position.set(18, 0.2, 10);
+  }
+
+  function skipIntro() {
+    introState.active = false;
+    controls.enabled = true;
+    environment.boat.position.set(8, 0.2, 7);
+    environment.boat.rotation.y = -0.4;
+    camera.position.set(10, 8, 18);
+    camera.lookAt(0, 1, 0);
+    controls.target.set(0, 1, 0);
+  }
+
   renderer.setAnimationLoop(() => {
     const delta = clock.getDelta();
+    if (introState.active) {
+      introState.elapsed += delta;
+      const progress = Math.min(introState.elapsed / introState.duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      camera.position.set(
+        THREE.MathUtils.lerp(22, 10, eased),
+        THREE.MathUtils.lerp(14, 8, eased),
+        THREE.MathUtils.lerp(28, 18, eased),
+      );
+      camera.lookAt(0, 1, 0);
+
+      environment.boat.position.x =
+        THREE.MathUtils.lerp(18, 8, eased);
+      environment.boat.position.z =
+        THREE.MathUtils.lerp(10, 7, eased);
+      environment.boat.position.y =
+        0.2 + Math.sin(progress * Math.PI * 6) * 0.12;
+
+      if (progress >= 1) {
+        introState.active = false;
+        controls.enabled = true;
+      }
+    }
     controls.update(delta);
     fishManager.update(delta);
     renderer.render(scene, camera);
@@ -69,6 +115,16 @@ export async function createScene(container) {
     renderer,
     controls,
     fishManager,
+    startIntro,
+    skipIntro,
+    getIntroState() {
+      return {
+        active: introState.active,
+        elapsed: introState.elapsed,
+        boatPosition: environment.boat.position.clone(),
+        cameraPosition: camera.position.clone(),
+      };
+    },
     dispose() {
       window.removeEventListener("resize", resize);
       renderer.setAnimationLoop(null);

@@ -90,6 +90,7 @@ function createBoat() {
 
   boat.position.set(8, 0.2, 7);
   boat.rotation.y = -0.4;
+  boat.name = "fishing-boat";
   return boat;
 }
 
@@ -246,7 +247,8 @@ export async function createEnvironment(scene) {
   const dock = createDock();
   scene.add(dock);
   scene.add(createHouse());
-  scene.add(createBoat());
+  const boat = createBoat();
+  scene.add(boat);
   scene.add(createKiosk());
   scene.add(createPalmTree(-9, -7, 1.05));
   scene.add(createPalmTree(9, -8, 0.95));
@@ -263,4 +265,8 @@ export async function createEnvironment(scene) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   scene.add(sun);
+
+  return {
+    boat,
+  };
 }

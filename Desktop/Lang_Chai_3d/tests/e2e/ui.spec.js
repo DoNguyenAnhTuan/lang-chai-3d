@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("hiển thị giao diện tiếng Việt đầy đủ", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "Làng chài 3D" })).toBeVisible();
+  await expect(page.locator("#intro-screen h1")).toBeVisible();
   await expect(
     page.locator(".status-card").getByText("Ngày", { exact: true }),
   ).toBeVisible();

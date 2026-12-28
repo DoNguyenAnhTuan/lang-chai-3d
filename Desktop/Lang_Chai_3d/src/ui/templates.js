@@ -1,6 +1,45 @@
 export function createGameTemplate() {
   return `
     <main class="game-shell">
+      <section id="intro-screen" class="intro-screen" aria-label="Màn hình mở đầu">
+        <div class="intro-card">
+          <span class="intro-icon" aria-hidden="true">🐠</span>
+          <p class="intro-kicker">Một câu chuyện về làng chài</p>
+          <h1>Làng chài 3D</h1>
+          <p class="intro-copy">
+            Câu cá, quản lý đàn cá và giúp làng sống lâu dài.
+          </p>
+          <button type="button" id="start-button" class="start-button">
+            Bắt đầu
+          </button>
+          <small>Bấm Bắt đầu để bật âm thanh</small>
+        </div>
+      </section>
+
+      <section id="elder-dialogue" class="elder-dialogue" hidden>
+        <div class="elder-avatar" aria-hidden="true">👴</div>
+        <div class="elder-dialogue-card">
+          <strong>Ông lão làng chài</strong>
+          <p id="elder-dialogue-text"></p>
+          <div class="dialogue-actions">
+            <button type="button" id="dialogue-skip" class="dialogue-skip">
+              Bỏ qua
+            </button>
+            <button type="button" id="dialogue-next" class="dialogue-next">
+              Tiếp
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div id="mission-arrow" class="mission-arrow" hidden>
+        <span aria-hidden="true">➜</span>
+        <div>
+          <strong>Nhiệm vụ đầu</strong>
+          <small>Đi tới cửa hàng → ra cầu → câu mẻ đầu → đem bán</small>
+        </div>
+      </div>
+
       <section class="scene-panel" aria-label="Cảnh 3D Làng chài">
         <div id="scene-container" class="scene-container">
           <canvas id="game-canvas" aria-label="Cảnh 3D hồ câu cá"></canvas>
