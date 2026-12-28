@@ -147,6 +147,7 @@ export function createUIController(root, options = {}) {
 
   function updateState(nextState) {
     state = nextState;
+    options.onStateChange?.(state);
     render();
   }
 

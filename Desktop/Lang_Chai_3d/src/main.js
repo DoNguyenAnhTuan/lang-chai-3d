@@ -15,12 +15,26 @@ const pullWindowMs = pullWindowParam
     ? 30000
     : undefined;
 
+let sceneController;
+
 createUIController(app, {
   testMode,
   random: testMode ? () => 0 : Math.random,
   pullWindowMs,
+  onStateChange(state) {
+    sceneController?.fishManager.setFishCount(state.fish);
+  },
 });
 
-createScene(app.querySelector("#scene-container")).catch((error) => {
-  console.error("Không thể tạo cảnh 3D.", error);
-});
+createScene(app.querySelector("#scene-container"))
+  .then((controller) => {
+    sceneController = controller;
+    controller.fishManager.setFishCount(100);
+
+    if (testMode) {
+      window.__langChaiTestScene = controller;
+    }
+  })
+  .catch((error) => {
+    console.error("Không thể tạo cảnh 3D.", error);
+  });

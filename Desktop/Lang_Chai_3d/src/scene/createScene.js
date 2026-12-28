@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createEnvironment } from "./environment.js";
+import { createFishManager } from "./fishManager.js";
 
 export async function createScene(container) {
   const canvas = container.querySelector("#game-canvas");
@@ -41,6 +42,7 @@ export async function createScene(container) {
   controls.target.set(0, 1, 0);
 
   await createEnvironment(scene, renderer);
+  const fishManager = createFishManager(scene);
 
   const clock = new THREE.Clock();
   const resize = () => {
@@ -57,6 +59,7 @@ export async function createScene(container) {
   renderer.setAnimationLoop(() => {
     const delta = clock.getDelta();
     controls.update(delta);
+    fishManager.update(delta);
     renderer.render(scene, camera);
   });
 
@@ -65,10 +68,12 @@ export async function createScene(container) {
     camera,
     renderer,
     controls,
+    fishManager,
     dispose() {
       window.removeEventListener("resize", resize);
       renderer.setAnimationLoop(null);
       controls.dispose();
+      fishManager.dispose();
       scene.traverse((object) => {
         object.geometry?.dispose();
         const materials = Array.isArray(object.material)

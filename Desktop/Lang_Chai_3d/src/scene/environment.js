@@ -93,29 +93,6 @@ function createBoat() {
   return boat;
 }
 
-function createFish() {
-  const fish = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.SphereGeometry(0.55, 16, 12),
-    new THREE.MeshStandardMaterial({ color: 0xffa726, roughness: 0.6 }),
-  );
-  body.scale.set(1.6, 0.7, 0.7);
-  body.castShadow = true;
-  fish.add(body);
-
-  const tail = new THREE.Mesh(
-    new THREE.ConeGeometry(0.48, 0.8, 3),
-    new THREE.MeshStandardMaterial({ color: 0xff8f00 }),
-  );
-  tail.position.x = -1;
-  tail.rotation.z = Math.PI / 2;
-  tail.castShadow = true;
-  fish.add(tail);
-
-  fish.position.set(0, 0.2, 0);
-  return fish;
-}
-
 function createFallbackCharacter() {
   const character = new THREE.Group();
   const body = new THREE.Mesh(
@@ -214,10 +191,6 @@ export async function createEnvironment(scene) {
   scene.add(dock);
   scene.add(createHouse());
   scene.add(createBoat());
-
-  const fish = createFish();
-  fish.position.set(2, 0.25, 5);
-  scene.add(fish);
 
   await addRobotCharacter(scene);
 
