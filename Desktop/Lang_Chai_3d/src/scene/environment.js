@@ -150,6 +150,82 @@ function createKiosk() {
   return kiosk;
 }
 
+function createPathSegment(start, end, width = 1.25) {
+  const dx = end.x - start.x;
+  const dz = end.z - start.z;
+  const length = Math.hypot(dx, dz);
+  const path = new THREE.Mesh(
+    new THREE.BoxGeometry(width, 0.08, length),
+    new THREE.MeshStandardMaterial({
+      color: 0xd8b36a,
+      roughness: 1,
+    }),
+  );
+  path.position.set(
+    (start.x + end.x) / 2,
+    0.72,
+    (start.z + end.z) / 2,
+  );
+  path.rotation.y = Math.atan2(dx, dz);
+  path.receiveShadow = true;
+  return path;
+}
+
+function createSign(text, x, z) {
+  const sign = new THREE.Group();
+  const post = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.12, 1.8, 8),
+    new THREE.MeshStandardMaterial({ color: 0x67432e, roughness: 0.9 }),
+  );
+  post.position.y = 0.9;
+  post.castShadow = true;
+  sign.add(post);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 128;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#fff4d1";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#087b9b";
+  context.font = "bold 48px Arial";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(text, canvas.width / 2, canvas.height / 2);
+
+  const label = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.4, 0.6),
+    new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(canvas),
+      transparent: true,
+    }),
+  );
+  label.position.y = 1.65;
+  sign.add(label);
+  sign.position.set(x, 0.72, z);
+  return sign;
+}
+
+function createVillagePaths() {
+  const paths = new THREE.Group();
+  const central = { x: 0, z: 0 };
+  const branches = [
+    { x: 0, z: 8.6, name: "BÃI BIỂN" },
+    { x: 8, z: 2, name: "CỬA HÀNG" },
+    { x: 4, z: -3, name: "NHÀ CHÀI" },
+    { x: -8, z: -7, name: "HỒ" },
+    { x: 8, z: -8, name: "SÔNG" },
+    { x: -6, z: 4, name: "CẦU" },
+  ];
+
+  for (const branch of branches) {
+    paths.add(createPathSegment(central, branch, 1.15));
+    paths.add(createSign(branch.name, branch.x, branch.z));
+  }
+
+  return paths;
+}
+
 function createFallbackCharacter() {
   const character = new THREE.Group();
   const body = new THREE.Mesh(
@@ -187,9 +263,18 @@ async function addRobotCharacter(scene) {
       }
     });
     scene.add(gltf.scene);
+    return {
+      object: gltf.scene,
+      animations: gltf.animations,
+    };
   } catch (error) {
     console.error("Không thể tải RobotExpressive.glb; dùng nhân vật hình khối.", error);
-    scene.add(createFallbackCharacter());
+    const fallback = createFallbackCharacter();
+    scene.add(fallback);
+    return {
+      object: fallback,
+      animations: [],
+    };
   }
 }
 
@@ -254,8 +339,9 @@ export async function createEnvironment(scene) {
   scene.add(createPalmTree(9, -8, 0.95));
   scene.add(createPalmTree(-11, 5, 0.9));
   scene.add(createPalmTree(11, 5, 1));
+  scene.add(createVillagePaths());
 
-  await addRobotCharacter(scene);
+  const character = await addRobotCharacter(scene);
 
   const hemisphere = new THREE.HemisphereLight(0xffffff, 0x7a5a3a, 2);
   scene.add(hemisphere);
@@ -268,5 +354,8 @@ export async function createEnvironment(scene) {
 
   return {
     boat,
+    player: character.object,
+    animations: character.animations,
+    water,
   };
 }

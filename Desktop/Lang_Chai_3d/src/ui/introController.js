@@ -36,6 +36,7 @@ export function createIntroController(root, options = {}) {
     dialogue.hidden = true;
     introScreen.hidden = true;
     options.sceneController?.skipIntro();
+    options.onFinish?.();
     showMission();
   }
 

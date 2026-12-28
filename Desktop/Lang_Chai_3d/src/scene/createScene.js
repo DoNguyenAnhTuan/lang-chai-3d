@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createEnvironment } from "./environment.js";
 import { createFishManager } from "./fishManager.js";
+import { createMovementController } from "./movementController.js";
 
 export async function createScene(container) {
   const canvas = container.querySelector("#game-canvas");
@@ -43,6 +44,14 @@ export async function createScene(container) {
 
   const environment = await createEnvironment(scene, renderer);
   const fishManager = createFishManager(scene);
+  const movement = createMovementController({
+    scene,
+    player: environment.player,
+    camera,
+    controls,
+    root: container,
+    animations: environment.animations,
+  });
 
   const clock = new THREE.Clock();
   const resize = () => {
@@ -66,12 +75,14 @@ export async function createScene(container) {
     introState.active = true;
     introState.elapsed = 0;
     controls.enabled = false;
+    movement.setEnabled(false);
     environment.boat.position.set(18, 0.2, 10);
   }
 
   function skipIntro() {
     introState.active = false;
     controls.enabled = true;
+    movement.setEnabled(true);
     environment.boat.position.set(8, 0.2, 7);
     environment.boat.rotation.y = -0.4;
     camera.position.set(10, 8, 18);
@@ -102,9 +113,14 @@ export async function createScene(container) {
       if (progress >= 1) {
         introState.active = false;
         controls.enabled = true;
+        movement.setEnabled(true);
       }
     }
     controls.update(delta);
+    movement.update(delta);
+    if (environment.water) {
+      environment.water.material.uniforms.time.value += delta;
+    }
     fishManager.update(delta);
     renderer.render(scene, camera);
   });
@@ -115,6 +131,7 @@ export async function createScene(container) {
     renderer,
     controls,
     fishManager,
+    movement,
     startIntro,
     skipIntro,
     getIntroState() {
@@ -130,6 +147,7 @@ export async function createScene(container) {
       renderer.setAnimationLoop(null);
       controls.dispose();
       fishManager.dispose();
+      movement.dispose();
       scene.traverse((object) => {
         object.geometry?.dispose();
         const materials = Array.isArray(object.material)

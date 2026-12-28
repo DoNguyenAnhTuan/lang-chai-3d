@@ -24,6 +24,10 @@ createUIController(app, {
   testMode,
   random: testMode ? () => 0 : Math.random,
   pullWindowMs,
+  canCast: () => testMode || sceneController?.movement.canFish(),
+  onCast: () => sceneController?.movement.dropBobber(),
+  onPull: () => sceneController?.movement.hideBobber(),
+  onMiss: () => sceneController?.movement.hideBobber(),
   onStateChange(state) {
     sceneController?.fishManager.setFishCount(state.fish);
   },
@@ -33,6 +37,7 @@ createScene(app.querySelector("#scene-container"))
   .then((controller) => {
     sceneController = controller;
     controller.fishManager.setFishCount(100);
+    controller.movement.setEnabled(false);
 
     if (testMode) {
       window.__langChaiTestScene = controller;
@@ -43,6 +48,7 @@ createScene(app.querySelector("#scene-container"))
       testMode,
       showIntro,
       sceneController: controller,
+      onFinish: () => controller.movement.setEnabled(true),
     });
 
     if (testMode && !showIntro) {

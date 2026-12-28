@@ -71,6 +71,7 @@ export function createUIController(root, options = {}) {
       isCasting = false;
       canPull = false;
       setMessage("Cá đã thoát vì kéo quá trễ.");
+      options.onMiss?.();
       render();
     },
   });
@@ -180,9 +181,16 @@ export function createUIController(root, options = {}) {
         throw new Error("Đàn cá đã cạn");
       }
 
+      if (options.canCast && !options.canCast()) {
+        throw new Error(
+          "Hãy đứng ở mép nước hoặc cầu và quay mặt ra nước.",
+        );
+      }
+
       isCasting = true;
       canPull = false;
       setMessage("Đang chờ phao chìm...");
+      options.onCast?.();
       fishingAnimation.start();
       render();
     } catch (error) {
@@ -201,6 +209,7 @@ export function createUIController(root, options = {}) {
         testMode ? 0 : random(),
       );
       updateState(registerSuccessfulCatch(state, catchResult));
+      options.onPull?.();
       isCasting = false;
       canPull = false;
       setMessage(`Câu được ${catchResult.fishCaught} con cá.`);
@@ -208,6 +217,7 @@ export function createUIController(root, options = {}) {
     } catch (error) {
       isCasting = false;
       canPull = false;
+      options.onMiss?.();
       setMessage(error.message);
       render();
     }

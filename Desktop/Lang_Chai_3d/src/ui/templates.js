@@ -114,6 +114,13 @@ export function createGameTemplate() {
             </button>
           </div>
 
+          <div id="movement-pad" class="movement-pad" aria-label="Điều khiển di chuyển">
+            <button type="button" data-move="arrowup" aria-label="Đi lên">▲</button>
+            <button type="button" data-move="arrowleft" aria-label="Đi trái">◀</button>
+            <button type="button" data-move="arrowdown" aria-label="Đi xuống">▼</button>
+            <button type="button" data-move="arrowright" aria-label="Đi phải">▶</button>
+          </div>
+
           <aside class="hud" aria-label="Bảng điều khiển game">
             <header class="hud-header">
               <div>
