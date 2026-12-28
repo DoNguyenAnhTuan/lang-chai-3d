@@ -12,5 +12,5 @@
 Các file `boat.glb`, `fish.glb`, `dock.glb` và `house.glb` chưa có trong workspace hiện tại.
 
 - Hiện tại, các vật thể này dùng hình khối đơn giản làm fallback.
-- Khi file được cung cấp, cần bổ sung tên, tác giả, link nguồn và giấy phép cho từng file.
-- Không suy đoán tác giả hoặc giấy phép nếu thiếu thông tin.
+- Tác giả, link nguồn và giấy phép hiện chưa xác nhận.
+- Khi file được cung cấp, cần bổ sung thông tin cho từng file trước khi dùng trong sản phẩm công khai.
